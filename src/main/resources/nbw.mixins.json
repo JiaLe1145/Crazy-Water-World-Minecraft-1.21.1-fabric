@@ -3,6 +3,9 @@
   "minVersion": "0.8",
   "package": "dev.nbw.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ServerPlayNetworkHandlerMixin"
+  ],
   "client": [
     "client.InputMixin",
     "client.ChatHudMixin",

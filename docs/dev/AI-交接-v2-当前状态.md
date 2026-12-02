@@ -110,7 +110,7 @@ src/main/java/dev/nbw/
 │   ├── round/       阶段机 RoundMachine(775) / Transitions / RoundConfig
 │   ├── raft/        SinkRule / ChannelRule / SpeedGovernor / WindModel / HelmsmanRule
 │   ├── rescue/      ClingRule / ReachRule / LineRule
-│   ├── combat/      CombatRule / GuardRule / WeatherCombatRule
+│   ├── combat/      CombatRule / GuardRule / WeatherCombatRule / GrappleRule
 │   ├── survivor/    SurvivorJob / SurvivorFormation / CraftsmanRule
 │   ├── survival/    SurvivalRule / HypothermiaRule
 │   ├── arena/       ArenaGeometry / SeaAudit / HazardRule / ChunkPacing
@@ -128,14 +128,14 @@ src/main/java/dev/nbw/
 │                    RemoteService / WindService / RaftMotionService
 ├── rescue/          RescueService(578) / RopeService(171)
 ├── construct/       BuildService(483)
-├── combat/          WeaponService(286) / CombatStats(195) / SpearProjectileEntity(投矛实体)
+├── combat/          WeaponService / CombatStats / SpearProjectileEntity(投矛) / RopeArrowEntity(绳索箭) / GrappleService(拖拽)
 ├── survival/        SurvivalService(256)
-├── content/         NbwContent(161) / NbwEntities(实体类型) / SpearItem(石矛) / RangedWeaponItem(162) / 各 Block
+├── content/         NbwContent / NbwEntities(实体类型) / SpearItem(石矛) / GrappleGunItem(钩爪枪) / RangedWeaponItem / 各 Block
 ├── cfg/             ConfigService(343) / ConfigModels(181) / WeaponConfig(102)
 ├── cmd/             NbwCommands(1159) 命令树
 ├── arena/           MapResetService / ArenaChunkLoader / SeaTerrain / ArenaPool
 ├── net/             NbwNetworking(246) / 各 Payload
-└── client/          StatusHudClient / HoldInputClient / MoveInputClient / FloatingCrateRenderer / SpearProjectileRenderer
+└── client/          StatusHudClient / HoldInputClient / MoveInputClient / FloatingCrateRenderer / SpearProjectileRenderer / RopeArrowRenderer / ProjectileItemRender
 ```
 
 **权威文件（改之前先读）**：

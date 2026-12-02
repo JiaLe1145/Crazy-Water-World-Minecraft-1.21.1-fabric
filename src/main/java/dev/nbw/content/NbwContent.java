@@ -45,6 +45,10 @@ public final class NbwContent {
 	public static final String JAVELIN = "javelin";
 	/** 石矛（2026-11-25）：左键戳击 3HP + 右键投掷 5HP；贴图/配方取自 1.21.11 原版石矛。 */
 	public static final String STONE_SPEAR = "stone_spear";
+	/** 钩爪枪（2026-12-02）：右键打出绳索箭，命中 2HP + 3 格/秒拖拽。 */
+	public static final String GRAPPLE_GUN = "grapple_gun";
+	/** 绳索箭（2026-12-02）：钩爪枪的弹药。 */
+	public static final String ROPE_ARROW = "rope_arrow";
 
 	public static RaftCoreBlock raftCore;
 	public static SailBlock sail;
@@ -71,6 +75,10 @@ public final class NbwContent {
 	public static RangedWeaponItem javelin;
 	/** 石矛：注册在 {@link NbwWeapons#register()}（近战表驱动），这里只留引用给投掷实体/物品组用。 */
 	public static SpearItem stoneSpear;
+	/** 钩爪枪（远程控制武器，2026-12-02）。 */
+	public static GrappleGunItem grappleGun;
+	/** 绳索箭弹药（2026-12-02）；钩爪枪与它的掉落实体都引用这里。 */
+	public static Item ropeArrow;
 	public static BlockEntityType<RaftCoreBlockEntity> raftCoreEntity;
 
 	private NbwContent() {
@@ -181,6 +189,14 @@ public final class NbwContent {
 				new ToolItem(false, new Item.Settings().maxCount(1)));
 		grapnel = Registry.register(Registries.ITEM, Identifier.of(NBW.MOD_ID, GRAPNEL),
 				new ToolItem(true, new Item.Settings().maxCount(1)));
+
+		// 钩爪枪 + 绳索箭（2026-12-02，用户定制）：右键打出绳索箭 → 命中玩家 2HP，
+		// 然后以 3 格/秒把目标拽向射击者；被拉者连按 10 次潜行可挣脱；射击冷却 40s（原版冷却）。
+		// 弹药消耗背包里的绳索箭；创造模式免弹药。
+		grappleGun = Registry.register(Registries.ITEM, Identifier.of(NBW.MOD_ID, GRAPPLE_GUN),
+				new GrappleGunItem(new Item.Settings().maxCount(1)));
+		ropeArrow = Registry.register(Registries.ITEM, Identifier.of(NBW.MOD_ID, ROPE_ARROW),
+				new Item(new Item.Settings()));
 
 		// 淡水（M4-2）：右键喝一口，水分 +40；从补给箱里出。
 		freshWater = Registry.register(Registries.ITEM, Identifier.of(NBW.MOD_ID, FRESH_WATER),

@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.nbw.combat.CombatStats;
+import dev.nbw.combat.GrappleService;
 import dev.nbw.domain.cosmetic.CosmeticRule;
 import dev.nbw.domain.survivor.SurvivorJob;
 import dev.nbw.loot.LootService;
@@ -99,6 +100,14 @@ public final class MetaCommands {
 				.then(CommandManager.argument("count", IntegerArgumentType.integer(1, 200))
 						.executes(MetaCommands::lootSpawn)));
 		root.then(loot);
+		// 钩爪枪（2026-12-02）：拖拽读数 + dev 直接触发一次（省得手动瞄准）
+		var grapple = CmdSupport.admin(CommandManager.literal("grapple"));
+		grapple.then(CommandManager.literal("status").executes(MetaCommands::grappleStatus));
+		grapple.then(CommandManager.literal("pull")
+				.then(CommandManager.argument("shooter", StringArgumentType.word())
+						.then(CommandManager.argument("victim", StringArgumentType.word())
+								.executes(MetaCommands::grapplePull))));
+		root.then(grapple);
 		root.then(CmdSupport.admin(CommandManager.literal("audit")
 				.executes(ctx -> audit(ctx, 20))
 				.then(CommandManager.argument("limit", IntegerArgumentType.integer(1, 200))
@@ -280,6 +289,32 @@ public final class MetaCommands {
 		String out = LootService.spawn(ctx.getSource().getServer(), n, 0, 60);
 		ctx.getSource().sendFeedback(() -> Text.literal("[cww] " + out), false);
 		return 1;
+	}
+
+	// ---------------------------------------------------------------- 钩爪枪（2026-12-02）
+
+	/** {@code /cww grapple status}：拖拽计数与参数（射程/伤害/拖速/挣脱次数）。 */
+	private static int grappleStatus(CommandContext<ServerCommandSource> ctx) {
+		ctx.getSource().sendFeedback(() -> Text.literal(GrappleService.status()), false);
+		return 1;
+	}
+
+	/** {@code /cww grapple pull <射击者> <目标>}：跳过瞄准直接开始一次拖拽（探针/人工测试用）。 */
+	private static int grapplePull(CommandContext<ServerCommandSource> ctx) {
+		String shooterName = StringArgumentType.getString(ctx, "shooter");
+		String victimName = StringArgumentType.getString(ctx, "victim");
+		var server = ctx.getSource().getServer();
+		var shooter = server.getPlayerManager().getPlayer(shooterName);
+		var victim = server.getPlayerManager().getPlayer(victimName);
+		if (shooter == null || victim == null) {
+			return CmdSupport.tell(ctx, "找不到在线玩家：" + (shooter == null ? shooterName : victimName));
+		}
+		if (!RoundManager.phase().allowsPvp()) {
+			return CmdSupport.tell(ctx, "只能在 PLAY 阶段用（当前 " + RoundManager.phase() + "）");
+		}
+		GrappleService.begin(shooter, victim);
+		return CmdSupport.tell(ctx, "已开始拖拽：" + shooterName + " → " + victimName
+				+ "（目标连按潜行 10 次可挣脱）");
 	}
 
 	private static int audit(CommandContext<ServerCommandSource> ctx, int limit) {

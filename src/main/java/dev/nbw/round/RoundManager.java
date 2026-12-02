@@ -265,6 +265,7 @@ public final class RoundManager {
 			BallistaService.onEndTick(srv);   // 弩炮：已放置炮位自动打最近敌方（09 §2.2）
 			CatapultService.onEndTick(srv);   // 投石机：40 格拆家，只打敌方筏心（09 §2.2）
 			RamService.onEndTick(srv);   // 撞角：筏移动时撞击贴身敌人（09 §2.2）
+			dev.nbw.combat.GrappleService.onEndTick(srv);   // 钩爪枪：3 格/秒拖拽 + 挣脱提示（2026-12-02）
 			RaftSinking.onEndTick(srv);
 			RaftCoreService.onEndTick(srv);
 			WindService.apply(srv);   // 帆：登记风力目标（被动等风，方向跟随前进）
@@ -1163,6 +1164,7 @@ public final class RoundManager {
 		BuildService.reset();   // 建造提示的节流表按玩家 UUID 涨；判定计数是跨局运维量，故意不清
 		RescueService.reset();   // 扒边状态与续包窗口都是局内的：残留=下一局开局就有人在半空爬
 		dev.nbw.rescue.RopeService.reset();   // 绳索/钩竿冷却表是局内的（D-2）
+		dev.nbw.combat.GrappleService.reset();   // 钩爪拖拽状态是局内的（2026-12-02）
 		WeaponService.reset();   // 攻速闸门的"上次有效攻击"是局内的：残留=下一局开局被超频卡住
 		MapResetService.cancel();   // 未完成的模板复制不许跨局写到新图上
 		ZoneService.reset();   // 圈层模型与预告状态都是局内的：残留=下一局开局就按上一局的圈算

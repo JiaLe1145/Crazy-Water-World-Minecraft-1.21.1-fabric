@@ -6,6 +6,7 @@ import dev.nbw.client.LobbyHudClient;
 import dev.nbw.client.MinimapClient;
 import dev.nbw.client.RaftCameraClient;
 import dev.nbw.client.RaftCoreOutlineClient;
+import dev.nbw.client.RopeArrowRenderer;
 import dev.nbw.client.MoveInputClient;
 import dev.nbw.client.SpearProjectileRenderer;
 import dev.nbw.client.StatusHudClient;
@@ -27,6 +28,8 @@ public class NBWClient implements ClientModInitializer {
 		EntityRendererRegistry.register(NbwEntities.FLOATING_CRATE, FloatingCrateRenderer::new);
 		// 投出去的石矛：用物品模型（原版石矛贴图）按飞行方向摆正，画两片十字避免侧视消失
 		EntityRendererRegistry.register(NbwEntities.STONE_SPEAR, SpearProjectileRenderer::new);
-		NBW.LOGGER.info("NB-Water-World client side ready（长按输入 + 遥控器移动 + 生存 HUD + 小地图 + 漂浮补给箱 + 投矛已接）");
+		// 钩爪枪的绳索箭：同一套物品贴图渲染，只是更短
+		EntityRendererRegistry.register(NbwEntities.ROPE_ARROW, RopeArrowRenderer::new);
+		NBW.LOGGER.info("NB-Water-World client side ready（长按输入 + 遥控器移动 + 生存 HUD + 小地图 + 漂浮补给箱 + 投矛 + 钩爪枪已接）");
 	}
 }

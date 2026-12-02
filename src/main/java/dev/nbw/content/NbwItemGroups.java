@@ -39,21 +39,23 @@ public final class NbwItemGroups {
 						.displayName(Text.translatable("itemGroup.nbw.tools"))
 						.icon(() -> new ItemStack(iconCutlass()))
 						.entries((context, entries) -> {
-							// 5 件近战（paddle / cutlass / pike / warhammer / twin_blade）
+							// 5 件近战（paddle / cutlass / pike / warhammer / twin_blade）+ 石矛
 							for (WeaponItem weapon : NbwWeapons.items()) {
 								entries.add(new ItemStack(weapon));
 							}
-							// 4 件远程
+							// 远程（原 4 件 + 钩爪枪）
 							entries.add(new ItemStack(NbwContent.handCrossbow));
 							entries.add(new ItemStack(NbwContent.harpoonGun));
 							entries.add(new ItemStack(NbwContent.musket));
 							entries.add(new ItemStack(NbwContent.javelin));
+							entries.add(new ItemStack(NbwContent.grappleGun));
 							// 3 件设施武器（方块物品，按武器归类）
 							entries.add(new ItemStack(NbwContent.ballista.asItem()));
 							entries.add(new ItemStack(NbwContent.catapult.asItem()));
 							entries.add(new ItemStack(NbwContent.ram.asItem()));
-							// 弹药
+							// 弹药（弩炮弹 + 绳索箭）
 							entries.add(new ItemStack(NbwContent.ballistaBolt));
+							entries.add(new ItemStack(NbwContent.ropeArrow));
 							// 工具
 							entries.add(new ItemStack(NbwContent.remote));
 							entries.add(new ItemStack(NbwContent.rope));
@@ -86,7 +88,7 @@ public final class NbwItemGroups {
 						})
 						.build());
 
-		NBW.LOGGER.info("[content] 创造物品栏已注册：工具与消耗品（武器 {} + 远程 4 + 设施武器 3 + 弹药 1 + 工具/消耗品 6）"
+		NBW.LOGGER.info("[content] 创造物品栏已注册：工具与消耗品（武器 {} + 远程 5 + 设施武器 3 + 弹药 2 + 工具/消耗品 6）"
 						+ "；水世界方块（12 个方块物品）", NbwWeapons.items().size());
 	}
 
