@@ -139,6 +139,26 @@
 > **没验过的（必须人工）**：整条交互没有实机跑过——绳索箭飞行姿态、拖拽是否顺滑、被拉的玩家
 > 是否真的只能靠潜行挣脱、提示文案是否每秒刷新、40 秒原版冷却遮罩是否显示。见 §3.15。
 
+> ### ✅ 2026-12-02：对局内血量上限提到 30 点（大厅仍是 20）
+>
+> 用户："玩家在对局内的血量提高为30点。"
+>
+> **做法**：`survival/MatchHealthService` 给参赛者的 `GENERIC_MAX_HEALTH` 加一个**固定 id** 的
+> 修饰符（30 − 20 = **+10**），PLAY 开始时补满；回大厅/局后按同一个 id 删掉、并把当前血压回 20。
+> 挂钩三处：PLAY 转场（`begin`）、`cleanupParticipants`（`end`）、`placeByPhase`（JOIN 与重生
+> 都走这里：对局内 apply / 大厅 clear）。固定 id + 幂等加删 → 跨局、重连、重生都不会叠成 40/50。
+>
+> **一个必须做的手动同步**：玩家**自己**的属性不会走 `EntityTrackerEntry`（那只把属性同步给
+> "看得到他"的其他人）。所以加/删修饰符之后都要给本人补发一次 `EntityAttributesS2CPacket`，
+> 否则服务端有 30 血、客户端 HUD 仍按 20 画 10 颗心——看起来就是"没生效"。
+>
+> **配套读数**：新增 `/cww health status [玩家]`（当前血 / 上限 / 阶段），真机验收不用靠肉眼数心。
+>
+> **自动化验证**：`gradlew test` **356 条全绿**（新增 `MatchHealthServiceTest` 1 条，钉住 30 / 20 / +10）。
+>
+> **没验过的（必须人工）**：HUD 是否真显示 15 颗心、重生/重连是否仍 30、局后是否回到 10 颗心；
+> 见 §3.16。
+
 > ### ✅ 2026-11-22 21:4x：功能方块零质量——"摆设施把筏子压沉/压歪"修掉了
 >
 > 用户："功能方块重量问题：需要设为 0 重量，避免重量导致木筏出现下陷或者翻船。"
@@ -877,6 +897,29 @@ for ($i=0; $i -lt 11; $i++) { .\run\py-embed\python.exe -I -X utf8 tools\rcon.py
   发射没反应 → 看是否没弹药（聊天栏会提示）或不在 PLAY。
 - **明确没做**（别当 bug 报）：没有"绳子"的 3D 绳索线条（只有箭 + 拖拽位移）；拖拽期间目标不能自由走位
   （服务端接管位移，这是"拉得动"的实现代价）；绳索箭射空/命中后**不返还**（弹药一次性）。
+
+### 3.16 【新增】对局血量上限 30（**2026-12-02 新代码，未实机**）
+
+> 服务端逻辑已编译 + 单测，但"HUD 到底显示几颗心"只有真机能验——尤其我们手动补发了
+> `EntityAttributesS2CPacket`，这条路径没跑过。
+
+```powershell
+# 开一局到 PLAY，然后读上限（不靠肉眼数心）
+.\run\py-embed\python.exe -I -X utf8 tools\rcon.py "cww health status"
+.\run\py-embed\python.exe -I -X utf8 tools\rcon.py "cww health status <你的ID>"
+```
+
+- **算过**（6 条，缺一条就算没过）：
+  1. **PLAY 中**：HUD 显示 **15 颗心**（30 血），`cww health status` 报 `上限 30.0`；
+  2. 开局是**满血 30/30**（不是 20/30）；
+  3. 对局中**死一次再复活**：上限仍是 30（不是回到 20），并且复活后是满的；
+  4. 对局中**掉线重连**：上限仍是 30；
+  5. **回到大厅**（SETTLE→RETURN 之后）：HUD 回到 **10 颗心**，`cww health status` 报 `上限 20.0`；
+  6. 再开一局：仍是 30（不会叠成 40）。
+- **不通过怎么改**：把截图 + `cww health status` 贴回来。上限数值 → `MatchHealthService.MATCH_MAX_HEALTH`；
+  HUD 不变成 15 颗心（服务端 30） → `syncToClient` 的 `EntityAttributesS2CPacket` 没发出去/发错对象；
+  局后没回到 20 → 看 `cleanupParticipants` 里 `MatchHealthService.end` 是否被调到；
+  重生后回到 20 → 看 `placeByPhase` 的 `syncForPlacement` 分支。
 
 ---
 

@@ -129,7 +129,7 @@ src/main/java/dev/nbw/
 ├── rescue/          RescueService(578) / RopeService(171)
 ├── construct/       BuildService(483)
 ├── combat/          WeaponService / CombatStats / SpearProjectileEntity(投矛) / RopeArrowEntity(绳索箭) / GrappleService(拖拽)
-├── survival/        SurvivalService(256)
+├── survival/        SurvivalService / MatchHealthService(对局血量上限 30)
 ├── content/         NbwContent / NbwEntities(实体类型) / SpearItem(石矛) / GrappleGunItem(钩爪枪) / RangedWeaponItem / 各 Block
 ├── cfg/             ConfigService(343) / ConfigModels(181) / WeaponConfig(102)
 ├── cmd/             NbwCommands(1159) 命令树

@@ -522,6 +522,7 @@ public final class RoundManager {
 				MinimapService.begin(server);   // 小地图：给本局参赛者随机分配颜色
 				LootService.begin(server);   // 海面物资：按 loot.prefill 撒补给箱 + 定补箱间隔
 				SurvivalService.begin(server);   // 生存：参赛者满营养/满水分
+				dev.nbw.survival.MatchHealthService.begin(server);   // 对局血量上限 30（2026-12-02）
 				EventService.begin(server);   // 事件池（M5-1）：排第一发
 				if (!restoredSurvivorsPending) {
 					// 从 READY 恢复进 PLAY 时，幸存者要等筏重认领后再 spawn（见 rebuildRestoredRegistriesIfReady）。
@@ -685,6 +686,7 @@ public final class RoundManager {
 		PlayerSession s = machine.session(player.getUuid());
 		if (machine.phase().matchActive() && s != null && s.teamIndex() >= 0) {
 			teleportToAnchor(player, s.teamIndex());
+			dev.nbw.survival.MatchHealthService.syncForPlacement(player, true);   // 对局内血量上限 30
 			if (s.isEliminated()) {
 				// 淘汰后观战（M5-3）：留在图里飞着看，而不是直接踹回大厅
 				player.changeGameMode(GameMode.SPECTATOR);
@@ -695,6 +697,7 @@ public final class RoundManager {
 					player.getNameForScoreboard(), s.teamIndex(), machine.phase(), s.isEliminated());
 		} else {
 			placeInLobby(player);
+			dev.nbw.survival.MatchHealthService.syncForPlacement(player, false);   // 大厅恢复 20 血上限
 			NBW.LOGGER.info("[round] {} placed in lobby (phase={}, hasSeat={})",
 					player.getNameForScoreboard(), machine.phase(), s != null);
 		}
@@ -1113,6 +1116,7 @@ public final class RoundManager {
 			p.clearStatusEffects();
 			cleared++;
 		}
+		dev.nbw.survival.MatchHealthService.end(server);   // 血量上限回到 20（2026-12-02）
 		List<String> raftResidue = RaftSpawner.clearAll(server);
 		if (!raftResidue.isEmpty()) {
 			NBW.LOGGER.error("[round] 局后筏体清理失败 {} 项：{}", raftResidue.size(), raftResidue);

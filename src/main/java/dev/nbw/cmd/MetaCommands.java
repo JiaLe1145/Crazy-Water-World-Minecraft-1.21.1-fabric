@@ -93,6 +93,13 @@ public final class MetaCommands {
 								.then(CommandManager.argument("hydration", DoubleArgumentType.doubleArg(0, 100))
 										.executes(MetaCommands::survivalSet)))));
 		root.then(survival);
+		// 对局血量上限（2026-12-02）：读当前 max health，验"对局 30 / 大厅 20"
+		var health = CmdSupport.admin(CommandManager.literal("health"));
+		health.then(CommandManager.literal("status").executes(MetaCommands::healthAll));
+		health.then(CommandManager.literal("status")
+				.then(CommandManager.argument("player", StringArgumentType.word())
+						.executes(MetaCommands::healthOne)));
+		root.then(health);
 		// 海面物资（M3-2）：dev 手动撒箱子 + 读数
 		var loot = CmdSupport.admin(CommandManager.literal("loot"));
 		loot.then(CommandManager.literal("status").executes(MetaCommands::lootStatus));
@@ -291,8 +298,35 @@ public final class MetaCommands {
 		return 1;
 	}
 
-	// ---------------------------------------------------------------- 钩爪枪（2026-12-02）
+	// ---------------------------------------------------------------- 对局血量（2026-12-02）
 
+	/** {@code /cww health status}：所有在线玩家的当前血/上限（验"对局 30 / 大厅 20"）。 */
+	private static int healthAll(CommandContext<ServerCommandSource> ctx) {
+		var players = ctx.getSource().getServer().getPlayerManager().getPlayerList();
+		if (players.isEmpty()) {
+			return CmdSupport.tell(ctx, "没有在线玩家");
+		}
+		StringBuilder sb = new StringBuilder("[health] ");
+		for (var p : players) {
+			sb.append(p.getNameForScoreboard()).append(' ')
+					.append(String.format(Locale.ROOT, "%.1f/%.1f", p.getHealth(), p.getMaxHealth()))
+					.append("｜");
+		}
+		return CmdSupport.tell(ctx, sb.toString());
+	}
+
+	/** {@code /cww health status <玩家>}：单个玩家的当前血/上限。 */
+	private static int healthOne(CommandContext<ServerCommandSource> ctx) {
+		String name = StringArgumentType.getString(ctx, "player");
+		var p = ctx.getSource().getServer().getPlayerManager().getPlayer(name);
+		if (p == null) {
+			return CmdSupport.tell(ctx, "找不到在线玩家 " + name);
+		}
+		return CmdSupport.tell(ctx, String.format(Locale.ROOT, "[health] %s 当前 %.1f 上限 %.1f（阶段 %s）",
+				p.getNameForScoreboard(), p.getHealth(), p.getMaxHealth(), RoundManager.phase()));
+	}
+
+	// ---------------------------------------------------------------- 钩爪枪（2026-12-02）
 	/** {@code /cww grapple status}：拖拽计数与参数（射程/伤害/拖速/挣脱次数）。 */
 	private static int grappleStatus(CommandContext<ServerCommandSource> ctx) {
 		ctx.getSource().sendFeedback(() -> Text.literal(GrappleService.status()), false);
