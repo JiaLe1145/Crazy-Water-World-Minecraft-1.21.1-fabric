@@ -46,7 +46,9 @@ public final class LootRoll {
 					// 2026-12-02 钩爪枪：合成要燧石，绳索箭还要羽毛；海上既没有砂砾也没有鸡，
 					// 不放进池子的话整条合成链在局内直接断掉（与 M6-Q §6.1 同一类获取缺口）。
 					new Item("minecraft:flint", 1, 2),
-					new Item("minecraft:feather", 1, 3)),
+					new Item("minecraft:feather", 1, 3),
+					// 2026-12-03 绷带配方（3 纸 + 1 线）：海上没有甘蔗，纸同样得从补给箱来。
+					new Item("minecraft:paper", 2, 4)),
 			Rarity.RARE, List.of(
 					new Item("minecraft:iron_ingot", 1, 2),
 					new Item("minecraft:coal", 2, 6),
