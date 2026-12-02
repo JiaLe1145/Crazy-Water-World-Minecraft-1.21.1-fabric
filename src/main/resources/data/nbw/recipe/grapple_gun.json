@@ -2,9 +2,6 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "B": {
-      "item": "minecraft:bow"
-    },
     "S": {
       "item": "minecraft:string"
     },
@@ -16,9 +13,9 @@
     }
   },
   "pattern": [
-    " BS",
-    "SX ",
-    "FXF"
+    "SSF",
+    "XXX",
+    "FFS"
   ],
   "result": {
     "count": 1,

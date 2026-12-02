@@ -41,7 +41,7 @@ class GrappleResourceTest {
 		}
 	}
 
-	/** 钩爪枪：弓 + 2 线 + 2 木棍 + 2 燧石，3×3 摆法固定。 */
+	/** 钩爪枪：3 线 + 3 木棍 + 3 燧石（2026-12-02 改版，不再需要弓），3×3 摆法固定。 */
 	@Test
 	void grappleGunRecipeMatchesTheRequestedShape() throws IOException {
 		JsonObject recipe = json("/data/nbw/recipe/grapple_gun.json");
@@ -50,21 +50,20 @@ class GrappleResourceTest {
 
 		JsonArray pattern = recipe.getAsJsonArray("pattern");
 		assertEquals(3, pattern.size());
-		assertEquals(" BS", pattern.get(0).getAsString());
-		assertEquals("SX ", pattern.get(1).getAsString());
-		assertEquals("FXF", pattern.get(2).getAsString());
+		assertEquals("SSF", pattern.get(0).getAsString());
+		assertEquals("XXX", pattern.get(1).getAsString());
+		assertEquals("FFS", pattern.get(2).getAsString());
 
 		JsonObject key = recipe.getAsJsonObject("key");
-		assertEquals("minecraft:bow", key.getAsJsonObject("B").get("item").getAsString());
 		assertEquals("minecraft:string", key.getAsJsonObject("S").get("item").getAsString());
 		assertEquals("minecraft:stick", key.getAsJsonObject("X").get("item").getAsString());
 		assertEquals("minecraft:flint", key.getAsJsonObject("F").get("item").getAsString());
+		assertFalse(key.has("B"), "钩爪枪不再需要弓（用户已禁用原版弓合成）");
 
-		// 材料数量：线 ×2、木棍 ×2、燧石 ×2、弓 ×1
-		assertEquals(2, countChar(pattern, 'S'), "线必须是 2 个");
-		assertEquals(2, countChar(pattern, 'X'), "木棍必须是 2 个");
-		assertEquals(2, countChar(pattern, 'F'), "燧石必须是 2 个");
-		assertEquals(1, countChar(pattern, 'B'), "弓必须是 1 个");
+		// 材料数量：线 ×3、木棍 ×3、燧石 ×3（正好铺满 9 格）
+		assertEquals(3, countChar(pattern, 'S'), "线必须是 3 个");
+		assertEquals(3, countChar(pattern, 'X'), "木棍必须是 3 个");
+		assertEquals(3, countChar(pattern, 'F'), "燧石必须是 3 个");
 
 		JsonObject result = recipe.getAsJsonObject("result");
 		assertEquals("nbw:grapple_gun", result.get("id").getAsString());
