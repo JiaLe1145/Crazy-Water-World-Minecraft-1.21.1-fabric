@@ -173,6 +173,19 @@ public class FloatingCrate extends Entity implements NamedScreenHandlerFactory {
 		return ActionResult.SUCCESS;
 	}
 
+	/**
+	 * 可被准星选中（否则右键根本到不了 {@link #interact}）。
+	 *
+	 * <p><b>为什么必须覆盖</b>：{@code Entity.canHit()} 的默认实现是 {@code return false}
+	 * （只有活体和少数实体自己覆盖）。客户端 {@code GameRenderer} 挑"准星指向哪个实体"时就用
+	 * 这个返回值过滤——不覆盖的话补给箱对客户端是"透明"的：看得见、右键却完全没反应。
+	 * 2026-12-05 用户实机报的"木桶无法被打开"就是这个原因。
+	 */
+	@Override
+	public boolean canHit() {
+		return !this.isRemoved();
+	}
+
 	@Override
 	public boolean isPushable() {
 		return false;   // 漂移方向由洋流唯一决定：被玩家/筏/爆炸推开就违反"所有箱子同向"
